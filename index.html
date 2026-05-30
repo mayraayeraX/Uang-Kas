@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>UANG KAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px;background:linear-gradient(135deg,#6a0dad 0%,#9b59b6 40%,#ffd86b 100%);color:#2b1336}
+    .card{width:100%;max-width:920px;border-radius:18px;padding:28px;background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(15,6,34,0.35);border:1px solid rgba(255,255,255,0.06);overflow:hidden;animation:cardEnter .7s ease}
+    @keyframes cardEnter{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+    .header{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+    .logo{width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#ffd700,#ffdf7a);display:flex;align-items:center;justify-content:center;color:#3b1760;font-weight:800;font-size:20px;box-shadow:0 6px 18px rgba(0,0,0,0.18);animation:float 4s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    .title{font-size:28px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.35)}
+    .subtitle{font-size:14px;color:rgba(255,255,255,0.9);margin-top:4px}
+    .layout{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
+    .left{padding:12px}
+    .right{background:rgba(255,255,255,0.03);padding:16px;border-radius:12px;min-height:220px}
+    .inputan{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+    .inputan input{flex:1;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.02);color:#fff;outline:none;transition:box-shadow .18s,transform .12s}
+    .inputan input:focus{box-shadow:0 6px 18px rgba(0,0,0,0.25);transform:translateY(-2px)}
+    .inputan button{padding:12px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#ffd700,#ffcc33);color:#3b1760;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,0.2);transition:transform .12s,box-shadow .12s}
+    .inputan button:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(0,0,0,0.28)}
+    .data{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+    .item{padding:12px 14px;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);color:#fff;display:flex;justify-content:space-between;align-items:center;animation:itemEnter .35s ease}
+    @keyframes itemEnter{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+    .total{margin-top:12px;padding:12px;border-radius:10px;font-weight:700;background:linear-gradient(90deg,#fff2cc,#fff9e6);color:#3b1760;text-align:right}
+    .empty{color:rgba(255,255,255,0.7);padding:18px;border-radius:10px;background:rgba(0,0,0,0.06)}
+    @media (max-width:880px){.layout{grid-template-columns:1fr}.right{order:-1}}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="logo">UK</div>
+      <div>
+        <div class="title">UANG KAS</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="left">
+        <div class="inputan">
+          <input type="text" class="nama" id="nama" placeholder="Nama">
+          <input type="number" class="harga" id="harga" placeholder="Harga">
+          <button onclick="tambah()">Masukan</button>
+        </div>
+
+        <div class="data" id="data">
+          <!-- items inserted here -->
+        </div>
+      </div>
+
+      <div class="right">
+        <div style="font-size:14px;color:rgba(255,255,255,0.9);margin-bottom:8px">Ringkasan</div>
+        <div class="total" id="total">Total: Rp 0</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const data = [];
+
+function tambah(){
+  const name = document.getElementById('nama').value.trim();
+  const harga = Number(document.getElementById('harga').value);
+  if(!name || !harga) return;
+  data.push({name,harga});
+  document.getElementById('nama').value = '';
+  document.getElementById('harga').value = '';
+  tampilkanData();
+}
+
+function tampilkanData(){
+  const dataDiv = document.getElementById('data');
+  dataDiv.innerHTML = '';
+  if(data.length === 0){
+    dataDiv.innerHTML = '<div class="empty">Belum ada data.</div>';
+  } else {
+    data.forEach(item =>{
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'item';
+      itemDiv.innerHTML = `<div>${escapeHtml(item.name)}</div><div>Rp ${item.harga.toLocaleString()}</div>`;
+      dataDiv.appendChild(itemDiv);
+    });
+  }
+  const totalDiv = document.getElementById('total');
+  const total = data.reduce((s,it) => s + it.harga, 0);
+  totalDiv.textContent = `Total: Rp ${total.toLocaleString()}`;
+}
+
+function escapeHtml(str){return String(str).replace(/[&<>\"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));}
+
+tampilkanData();
+</script>
+</body>
+</html>
